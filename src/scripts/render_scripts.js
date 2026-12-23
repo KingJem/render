@@ -5,17 +5,18 @@ function insert_visibility_info() {
     }
 
     function insert_info(element) {
-        is_visible = element.offsetParent !== null
-        element.setAttribute('is_visible', is_visible)
+        const is_visible = element.offsetParent !== null
+        // 属性名沿用 GNE 的拼写 is_visiable，改成 is_visible 会导致 GNE 报 KeyError
+        element.setAttribute('is_visiable', is_visible)
         if (is_visible) {
-            react = element.getBoundingClientRect()
-            coordinate = JSON.stringify(react)
+            const react = element.getBoundingClientRect()
+            const coordinate = JSON.stringify(react)
             element.setAttribute('coordinate', coordinate)
         }
     }
 
     function iter_node(node) {
-        children = node.children
+        const children = node.children
         insert_info(node)
         if (children.length !== 0) {
             for (const element of children) {
@@ -44,15 +45,15 @@ function insert_visibility_info() {
     }
 
     function insert_page_info() {
-        page_info = sizes()
-        node = document.createElement('meta')
+        const page_info = sizes()
+        const node = document.createElement('meta')
         node.setAttribute('name', 'page_visiability_info')
         node.setAttribute('page_info', JSON.stringify(page_info))
         document.getElementsByTagName('head')[0].appendChild(node)
     }
 
     insert_page_info()
-    body = get_body()
+    const body = get_body()
     iter_node(body)
 }
 

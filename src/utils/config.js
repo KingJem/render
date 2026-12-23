@@ -19,6 +19,8 @@ const calculateValue = () => {
             disallowRobot: envs.DISALLOW_ROBOT !== '0' && envs.DISALLOW_ROBOT !== 'false',
             enableCluster: envs.ENABLE_CLUSTER,
             isPackage: envs.IS_PACKAGE,
+            // 是否允许渲染内网地址，默认禁止
+            allowPrivateNetwork: envs.ALLOW_PRIVATE_NETWORK === 'true' || envs.ALLOW_PRIVATE_NETWORK === '1',
             nodeName: envs.NODE_NAME,
             nodeEnv: envs.NODE_ENV,
             puppeteerWSEndpoint: envs.PUPPETEER_WS_ENDPOINT || "ws://192.168.237.2:3000",
