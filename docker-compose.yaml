@@ -24,7 +24,7 @@ services:
       MAX_QUEUE_LENGTH: 5
       MAX_CONCURRENT_SESSIONS: 20  # 最大并发数
       PREBOOT_CHROME: "true"  # 预先启动
-      PREBOOT_QUANTITY: 1  # 预先启动三个浏览器
+      PREBOOT_QUANTITY: 3  # 预先启动三个浏览器，也是能同时连接的客户端数（每个 render 实例占一个），多出来的会一直排队
       WORKSPACE_DELETE_EXPIRED: "true" # 工作目录过期删除
       WORKSPACE_EXPIRE_DAYS: 3 # 工作目录过期时间
       ENABLE_DEBUGGER: "true"  # 启用调试
