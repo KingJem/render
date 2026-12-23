@@ -4,8 +4,6 @@ const {addExtra} = require('puppeteer-extra');
 const puppeteer = addExtra(require('puppeteer'));
 const proxyChain = require('proxy-chain');
 const logger = require('./logger');
-const path = require("path");
-const payWallPath = path.resolve(__dirname, './plugins/bypass-paywalls-chrome/');
 
 
 // `--user-agent=${config.ua}`
@@ -19,7 +17,6 @@ const options = {
         '--window-position=0,0',
         '--ignore-certificate-errors',
         '--ignore-certificate-errors-spki-list',
-        `--load-extension=${payWallPath}`,
         '--disable-gpu', // GPU硬件加速
         '--disable-dev-shm-usage', // 创建临时文件共享内存
         '--disable-setuid-sandbox', // uid沙盒
@@ -28,9 +25,8 @@ const options = {
         '--no-zygote',
         '--single-process', // 单进程运行
     ],
-    headless: 'new',
-    // headless: true,
-    ignoreHTTPSErrors: true,
+    headless: true,
+    acceptInsecureCerts: true,
     autoClose: false
 
 };

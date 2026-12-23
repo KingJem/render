@@ -3,11 +3,12 @@ kind: Service
 
 metadata:
   name: render-test
+  namespace: jw
 
 spec:
   type: NodePort
   selector:
-    app: render:test
+    app: jw-render
   ports:
     - port: 8081
-      targetPort: 8081
+      targetPort: http

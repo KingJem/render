@@ -7,6 +7,10 @@ const {assertUrlAllowed, guardNavigation} = require('./utils/url-guard');
 const insert_visibility_info_script = require('./scripts/render_scripts');
 
 
+// 页面加载和等待元素各自的超时时间
+const TIMEOUT = 30000;
+const WAIT_UNTIL = ['load', 'domcontentloaded', 'networkidle0', 'networkidle2'];
+
 let browserPromise = null;
 
 logger.info('PUPPETEER_WS_ENDPOINT is ' + config.puppeteerWSEndpoint)
@@ -22,6 +26,9 @@ process.on('unhandledRejection', (e) => {
     }
     throw e;
 })
+
+// 本机启动 Chrome 时 puppeteer 会接管 SIGTERM，只关浏览器、不退出进程
+process.on('SIGTERM', () => process.exit(0))
 
 
 /**
@@ -52,16 +59,39 @@ function getBrowser() {
 }
 
 
-async function renderPage(browser, url, flag) {
+/**
+ * 解析请求里的等待条件，用于正文由 JS 延迟加载的页面
+ */
+function parseWaitOptions({wait_until: waitUntil = 'load', wait_for_selector: waitForSelector}) {
+    if (!WAIT_UNTIL.includes(waitUntil)) {
+        throw new RenderError(400, 'wait_until must be one of ' + WAIT_UNTIL.join(', '));
+    }
+    if (waitForSelector !== undefined && (typeof waitForSelector !== 'string' || !waitForSelector.trim())) {
+        throw new RenderError(400, 'wait_for_selector must be a non-empty string');
+    }
+    return {waitUntil, waitForSelector};
+}
+
+
+async function renderPage(browser, url, flag, {waitUntil, waitForSelector}) {
     const page = await browser.newPage()
 
     try {
-        page.setDefaultNavigationTimeout(30000);
+        page.setDefaultTimeout(TIMEOUT);
         const guard = await guardNavigation(page);
         try {
-            await page.goto(url);
+            await page.goto(url, {waitUntil});
         } catch (e) {
             throw guard.blocked || e;
+        }
+        if (waitForSelector) {
+            // waitForSelector 遇到语法错误也会一直等到超时，先查一次提前报错
+            await page.$(waitForSelector).catch((e) => {
+                if (/not a valid selector/.test(e.message)) {
+                    throw new RenderError(400, 'wait_for_selector is not a valid selector');
+                }
+            });
+            await page.waitForSelector(waitForSelector);
         }
         if (flag === 'meta_render') {
             await page.evaluate(insert_visibility_info_script);
@@ -76,13 +106,13 @@ async function renderPage(browser, url, flag) {
 }
 
 
-async function render(url, flag) {
+async function render(url, flag, waitOptions) {
     await assertUrlAllowed(url);
 
     for (let attempt = 1; ; attempt++) {
         const browser = await getBrowser();
         try {
-            return await renderPage(browser, url, flag);
+            return await renderPage(browser, url, flag, waitOptions);
         } catch (e) {
             if (browser.connected) {
                 throw e;
@@ -116,7 +146,7 @@ async function handleRender(req, res, flag) {
     logger.info('current url is ' + url);
 
     try {
-        res.send(await render(url, flag));
+        res.send(await render(url, flag, parseWaitOptions(req.body)));
     } catch (e) {
         const status = getErrorStatus(e);
         logger.error(e.stack);

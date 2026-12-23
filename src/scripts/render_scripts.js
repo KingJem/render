@@ -5,10 +5,13 @@ function insert_visibility_info() {
     }
 
     function insert_info(element) {
-        const is_visible = element.offsetParent !== null
+        // 不能用 offsetParent 判断：position: fixed 的元素没有 offsetParent，visibility: hidden 的反而有
+        const is_visible = element.checkVisibility({checkVisibilityCSS: true})
         // 属性名沿用 GNE 的拼写 is_visiable，改成 is_visible 会导致 GNE 报 KeyError
         element.setAttribute('is_visiable', is_visible)
-        if (is_visible) {
+        // visibility: hidden 的元素仍占版面，也要写坐标：不少博客主题先隐藏正文再用动画显示，
+        // 而 GNE 会跳过没有坐标的元素
+        if (element.checkVisibility()) {
             const react = element.getBoundingClientRect()
             const coordinate = JSON.stringify(react)
             element.setAttribute('coordinate', coordinate)

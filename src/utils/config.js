@@ -23,7 +23,7 @@ const calculateValue = () => {
             allowPrivateNetwork: envs.ALLOW_PRIVATE_NETWORK === 'true' || envs.ALLOW_PRIVATE_NETWORK === '1',
             nodeName: envs.NODE_NAME,
             nodeEnv: envs.NODE_ENV,
-            puppeteerWSEndpoint: envs.PUPPETEER_WS_ENDPOINT || "ws://192.168.237.2:3000",
+            puppeteerWSEndpoint: envs.PUPPETEER_WS_ENDPOINT, // 不设置时在本机启动 Chrome
             chromiumExecutablePath: envs.CHROMIUM_EXECUTABLE_PATH,
             // chromiumExecutablePath: envs.CHROMIUM_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
             // network

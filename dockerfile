@@ -1,20 +1,18 @@
-FROM node:20.9.0-slim
+FROM node:24-slim
 
-# MAINTAINER qqqqivy@gmail.com
-
-# LABEL org.opencontainers.image.authors="qqqqivy@gmail.com"
 ENV NODE_ENV production
 ENV TZ Asia/Shanghai
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD true
-
+# 镜像里不带 Chrome，运行时用 PUPPETEER_WS_ENDPOINT 连接 browserless
+ENV PUPPETEER_SKIP_DOWNLOAD true
 
 WORKDIR /app
+RUN npm install -g pnpm@10.28.2
+
+# 先装依赖，改代码时可以复用这一层缓存
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --prod
+
 COPY . ./
-# 安装项目依赖包
-# RUN cd /etc/yum.repos.d/
-# RUN sed -i 's/mirrorlist/#mirrorlist/g' /etc/yum.repos.d/CentOS-*
-# RUN sed -i 's|#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-*
-RUN npm install
 
 EXPOSE 8001
 CMD ["npm", "start"]
